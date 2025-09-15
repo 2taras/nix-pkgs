@@ -53,9 +53,9 @@ stdenv.mkDerivation {
   src = fetchFromGitHub {
     owner = "ashwinnaircy";
     repo = "libsigrok";
-    rev = "<commit>";
+    rev = "master";
     # TODO: replace with the correct SRI hash for the chosen commit
-    hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+    hash = "sha256-lyeD3vFQ48RODiFinnA3NmcOQi2zCVWBv57caPzfy3w=";
   };
 
   enableParallelBuilding = true;
