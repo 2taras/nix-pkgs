@@ -19,7 +19,8 @@
     in {
       packages = forAllSystems ({ pkgs }: rec {
         termius = pkgs.callPackage ./termius/termius.nix { };
-        libsigrok = pkgs.callPackage ./sigrok/libsigrok.nix { };
+        libsigrok = pkgs.callPackage ./sigrok/libsigrok-fx3.nix { };
+        libsigrok-upstream = pkgs.callPackage ./sigrok/libsigrok.nix { };
         libsigrok-fx3 = pkgs.callPackage ./sigrok/libsigrok-fx3.nix { };
         pulseview = pkgs.callPackage ./sigrok/pulseview.nix {
           qtsvg = pkgs.qt6Packages.qtsvg;
