@@ -20,6 +20,7 @@
       packages = forAllSystems ({ pkgs }: {
         termius = pkgs.callPackage ./termius/termius.nix { };
         libsigrok = pkgs.callPackage ./sigrok/libsigrok.nix { };
+        libsigrok-fx3 = pkgs.callPackage ./sigrok/libsigrok-fx3.nix { };
         pulseview = pkgs.callPackage ./sigrok/pulseview.nix { };
       });
     };
