@@ -17,6 +17,7 @@
   libieee1284,
   bluez,
   sigrok-firmware-fx2lafw,
+  fx3Firmware ? null,
 }:
 
 /*
@@ -85,9 +86,23 @@ stdenv.mkDerivation {
     mkdir -p "$out/etc/udev/rules.d"
     cp contrib/*.rules "$out/etc/udev/rules.d"
 
-    # Only install redistributable firmware (fx2lafw). FX3 firmware is NOT installed.
+    # Only install redistributable firmware (fx2lafw). FX3 firmware is NOT installed by default.
     mkdir -p "$out/share/sigrok-firmware/"
     cp ${sigrok-firmware-fx2lafw}/share/sigrok-firmware/* "$out/share/sigrok-firmware/" || true
+  '' + lib.optionalString (fx3Firmware != null) ''
+    # Optionally inject user-provided FX3 firmware artifacts at build time.
+    # Accepts either:
+    #  - a derivation or directory with share/sigrok-firmware/*, or
+    #  - a directory/file containing firmware to be placed under $out/share/sigrok-firmware/
+    if [ -d "${fx3Firmware}" ]; then
+      if [ -d "${fx3Firmware}/share/sigrok-firmware" ]; then
+        cp -r "${fx3Firmware}/share/sigrok-firmware/"* "$out/share/sigrok-firmware/" || true
+      else
+        cp -r "${fx3Firmware}/"* "$out/share/sigrok-firmware/" || true
+      fi
+    elif [ -f "${fx3Firmware}" ]; then
+      cp "${fx3Firmware}" "$out/share/sigrok-firmware/" || true
+    fi
   '';
 
   doInstallCheck = true;
@@ -107,7 +122,8 @@ stdenv.mkDerivation {
       This package builds libsigrok from an FX3-enabled fork based on the
       changes proposed in upstream PR #148. It does not ship any FX3 firmware.
       Ensure you comply with all third-party firmware licenses and obtain
-      firmware separately if needed.
+      firmware separately if needed. Optionally, pass fx3Firmware to inject
+      user-supplied firmware files into $out/share/sigrok-firmware at build time.
     '';
     homepage = "https://sigrok.org/";
     license = licenses.gpl3Plus;
