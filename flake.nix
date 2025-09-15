@@ -17,11 +17,19 @@
       });
 
     in {
-      packages = forAllSystems ({ pkgs }: {
+      packages = forAllSystems ({ pkgs }: rec {
         termius = pkgs.callPackage ./termius/termius.nix { };
         libsigrok = pkgs.callPackage ./sigrok/libsigrok.nix { };
         libsigrok-fx3 = pkgs.callPackage ./sigrok/libsigrok-fx3.nix { };
-        pulseview = pkgs.callPackage ./sigrok/pulseview.nix { };
+        pulseview = pkgs.callPackage ./sigrok/pulseview.nix {
+          qtsvg = pkgs.qt6Packages.qtsvg;
+          qttools = pkgs.qt6Packages.qttools;
+        };
+        pulseview-fx3 = pkgs.callPackage ./sigrok/pulseview.nix {
+          libsigrok = libsigrok-fx3;
+          qtsvg = pkgs.qt6Packages.qtsvg;
+          qttools = pkgs.qt6Packages.qttools;
+        };
       });
     };
 }
