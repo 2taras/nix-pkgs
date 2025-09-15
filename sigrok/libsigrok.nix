@@ -47,7 +47,7 @@
 */
 
 stdenv.mkDerivation {
-  pname = "libsigrok-fx3";
+  pname = "libsigrok";
   version = "0.5.2-fx3-unstable";
 
   src = fetchFromGitHub {
