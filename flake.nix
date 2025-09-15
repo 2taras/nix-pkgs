@@ -19,23 +19,16 @@
     in {
       packages = forAllSystems ({ pkgs }: rec {
         termius = pkgs.callPackage ./termius/termius.nix { };
-        libsigrok = pkgs.callPackage ./sigrok/libsigrok-fx3.nix { };
-        libsigrok-upstream = pkgs.callPackage ./sigrok/libsigrok.nix { };
-        libsigrok-fx3 = pkgs.callPackage ./sigrok/libsigrok-fx3.nix { };
+        libsigrok = pkgs.callPackage ./sigrok/libsigrok.nix { };
+        # libsigrok-upstream and libsigrok-fx3 removed; libsigrok now points to FX3 variant
         pulseview = pkgs.callPackage ./sigrok/pulseview.nix {
           qtsvg = pkgs.qt6Packages.qtsvg;
           qttools = pkgs.qt6Packages.qttools;
           wrapQtAppsHook = pkgs.qt6Packages.wrapQtAppsHook or pkgs.wrapQtAppsHook;
           libsigrok = libsigrok;
         };
-        pulseview-fx3 = pkgs.callPackage ./sigrok/pulseview.nix {
-          libsigrok = libsigrok-fx3;
-          qtsvg = pkgs.qt6Packages.qtsvg;
-          qttools = pkgs.qt6Packages.qttools;
-          wrapQtAppsHook = pkgs.qt6Packages.wrapQtAppsHook or pkgs.wrapQtAppsHook;
-        };
-        # Example: firmware pinning helper (returns a function you can apply with args)
-        fx3FirmwareFromGitHubExample = (pkgs.callPackage ./sigrok/fx3-firmware-from-github.nix { });
+        # pulseview-fx3 removed; pulseview uses the default libsigrok (FX3)
+        # removed helper output (was not a derivation)
       });
     };
 }
