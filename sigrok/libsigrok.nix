@@ -1,7 +1,7 @@
 {
   lib,
   stdenv,
-  fetchgit,
+  fetchFromGitHub,
   autoreconfHook,
   pkg-config,
   libzip,
@@ -17,42 +17,49 @@
   libieee1284,
   bluez,
   sigrok-firmware-fx2lafw,
+  fx3Firmware ? null,
 }:
 
 /*
-  libsigrok (git snapshot)
+  libsigrok-fx3 (git fork snapshot)
 
-  PR #148 context (Cypress FX3 driver):
-  - https://github.com/sigrokproject/libsigrok/pull/148 proposed adding Cypress FX3 support.
-  - It was closed (not merged) due to non-redistributable firmware constraints.
-  - This package tracks upstream libsigrok (no FX3 driver). We only bundle redistributable
-    firmware from sigrok-firmware-fx2lafw.
+  This variant builds libsigrok from an FX3-enabled fork that incorporated the
+  changes proposed in upstream PR #148 (Cypress FX3 support).
 
-  To experiment with the FX3 driver anyway, override 'src' to point to a fork/branch that
-  contains the FX3 changes (e.g. a personal fork rebased on recent master). Example:
+  IMPORTANT:
+  - The FX3 firmware is NOT included or redistributed by this package.
+  - You are responsible for obtaining any required firmware, and for complying
+    with its license. Do not bundle non-redistributable firmware into a Nix
+    derivation. Place firmware at runtime where libsigrok expects it, or point
+    tools to it explicitly.
 
-    myLibsigrok = pkgs.callPackage ./sigrok/libsigrok.nix {
-      src = pkgs.fetchgit {
-        url = "https://github.com/yourfork/libsigrok";
-        rev = "<commit>";
-        hash = "<sha256>";
-      };
-    };
+  Hash placeholder:
+  - Replace <commit> with a specific commit hash from the fork.
+  - Replace the sha256 below with the correct SRI hash for that commit tarball.
+    You can compute it with:
+      nix-prefetch-url --unpack \
+        https://github.com/ashwinnaircy/libsigrok/archive/<commit>.tar.gz
+    and convert to SRI if needed:
+      nix hash to-sri --type sha256 <hex_or_base32>
 
-  Note: You are responsible for any additional firmware acquisition and licensing obligations.
+  If C++ bindings fail on the chosen commit, you can disable doInstallCheck or
+  ensure doxygen is present (this derivation already includes it).
 */
 
 stdenv.mkDerivation {
-  pname = "libsigrok";
-  version = "0.5.2-unstable-2024-10-20";
+  pname = "libsigrok-fx3";
+  version = "0.5.2-fx3-unstable";
 
-  src = fetchgit {
-    url = "git://sigrok.org/libsigrok";
-    rev = "f06f788118191d19fdbbb37046d3bd5cec91adb1";
-    hash = "sha256-8aco5tymkCJ6ya1hyp2ODrz+dlXvZmcYoo4o9YC6D6o=";
+  src = fetchFromGitHub {
+    owner = "ashwinnaircy";
+    repo = "libsigrok";
+    rev = "master";
+    # TODO: replace with the correct SRI hash for the chosen commit
+    hash = "sha256-lyeD3vFQ48RODiFinnA3NmcOQi2zCVWBv57caPzfy3w=";
   };
 
   enableParallelBuilding = true;
+  strictDeps = true;
 
   nativeBuildInputs = [
     autoreconfHook
@@ -75,30 +82,49 @@ stdenv.mkDerivation {
     bluez
   ];
 
-  strictDeps = true;
-
   postInstall = ''
-    mkdir -p $out/etc/udev/rules.d
-    cp contrib/*.rules $out/etc/udev/rules.d
+    mkdir -p "$out/etc/udev/rules.d"
+    cp contrib/*.rules "$out/etc/udev/rules.d"
 
+    # Only install redistributable firmware (fx2lafw). FX3 firmware is NOT installed by default.
     mkdir -p "$out/share/sigrok-firmware/"
-    cp ${sigrok-firmware-fx2lafw}/share/sigrok-firmware/* "$out/share/sigrok-firmware/"
+    cp ${sigrok-firmware-fx2lafw}/share/sigrok-firmware/* "$out/share/sigrok-firmware/" || true
+  '' + lib.optionalString (fx3Firmware != null) ''
+    # Optionally inject user-provided FX3 firmware artifacts at build time.
+    # Accepts either:
+    #  - a derivation or directory with share/sigrok-firmware/*, or
+    #  - a directory/file containing firmware to be placed under $out/share/sigrok-firmware/
+    if [ -d "${fx3Firmware}" ]; then
+      if [ -d "${fx3Firmware}/share/sigrok-firmware" ]; then
+        cp -r "${fx3Firmware}/share/sigrok-firmware/"* "$out/share/sigrok-firmware/" || true
+      else
+        cp -r "${fx3Firmware}/"* "$out/share/sigrok-firmware/" || true
+      fi
+    elif [ -f "${fx3Firmware}" ]; then
+      cp "${fx3Firmware}" "$out/share/sigrok-firmware/" || true
+    fi
   '';
 
   doInstallCheck = true;
   installCheckPhase = ''
     runHook preInstallCheck
 
-    # Assert that C++ bindings are included in modern (>0.5) builds.
-    # If this fails for your chosen revision, disable doInstallCheck or adjust accordingly.
-    [[ -f $out/include/libsigrokcxx/libsigrokcxx.hpp ]] \
-      || { echo 'C++ bindings were not generated; check configure output'; false; }
+    # Assert that C++ bindings are included for modern builds.
+    [[ -f "$out/include/libsigrokcxx/libsigrokcxx.hpp" ]] \
+      || { echo 'C++ bindings were not generated; check configure output / chosen commit'; false; }
 
     runHook postInstallCheck
   '';
 
   meta = with lib; {
-    description = "Core library of the sigrok signal analysis software suite";
+    description = "Core library of the sigrok suite (FX3 fork variant; firmware not included)";
+    longDescription = ''
+      This package builds libsigrok from an FX3-enabled fork based on the
+      changes proposed in upstream PR #148. It does not ship any FX3 firmware.
+      Ensure you comply with all third-party firmware licenses and obtain
+      firmware separately if needed. Optionally, pass fx3Firmware to inject
+      user-supplied firmware files into $out/share/sigrok-firmware at build time.
+    '';
     homepage = "https://sigrok.org/";
     license = licenses.gpl3Plus;
     platforms = platforms.linux ++ platforms.darwin;

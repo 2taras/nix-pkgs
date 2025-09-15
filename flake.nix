@@ -26,6 +26,7 @@
           qtsvg = pkgs.qt6Packages.qtsvg;
           qttools = pkgs.qt6Packages.qttools;
           wrapQtAppsHook = pkgs.qt6Packages.wrapQtAppsHook or pkgs.wrapQtAppsHook;
+          libsigrok = libsigrok;
         };
         pulseview-fx3 = pkgs.callPackage ./sigrok/pulseview.nix {
           libsigrok = libsigrok-fx3;
@@ -33,6 +34,8 @@
           qttools = pkgs.qt6Packages.qttools;
           wrapQtAppsHook = pkgs.qt6Packages.wrapQtAppsHook or pkgs.wrapQtAppsHook;
         };
+        # Example: firmware pinning helper (returns a function you can apply with args)
+        fx3FirmwareFromGitHubExample = (pkgs.callPackage ./sigrok/fx3-firmware-from-github.nix { });
       });
     };
 }
