@@ -19,6 +19,8 @@
     in {
       packages = forAllSystems ({ pkgs }: {
         termius = pkgs.callPackage ./termius/termius.nix { };
+        libsigrok = pkgs.callPackage ./sigrok/libsigrok.nix { };
+        pulseview = pkgs.callPackage ./sigrok/pulseview.nix { };
       });
     };
 }
