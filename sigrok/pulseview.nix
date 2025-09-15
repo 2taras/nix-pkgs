@@ -34,8 +34,8 @@ stdenv.mkDerivation {
   };
 
   postPatch = ''
-    # Adapt Glib::DateTime to Glib::TimeVal for libsigrok Context::create_header_packet
-    perl -0777 -pe 's/auto header = context->create_header_packet\\(session_\\.get_acquisition_start_time\\(\\)\\);/Glib::TimeVal pv_tv;\\n{\\n  auto pv_dt = session_.get_acquisition_start_time();\\n  pv_dt.to_timeval(pv_tv);\\n}\\nauto header = context->create_header_packet(pv_tv);/s' -i pv/storesession.cpp
+    # Convert Glib::DateTime to Glib::TimeVal at the call site robustly by replacing the argument with a lambda
+    perl -0777 -pe 's/context->create_header_packet\\(\\s*session_\\.get_acquisition_start_time\\(\\)\\s*\\)/context->create_header_packet(([&]{ Glib::TimeVal pv_tv; auto pv_dt = session_.get_acquisition_start_time(); pv_dt.to_timeval(pv_tv); return pv_tv; }()))/s' -i pv/storesession.cpp
   '';
 
   enableParallelBuilding = true;
