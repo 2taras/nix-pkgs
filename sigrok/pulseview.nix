@@ -32,6 +32,11 @@ stdenv.mkDerivation {
     hash = "sha256-MwfMUqV3ejxesg+3cFeXVB5hwg4r0cOCgHJuH3ZLmNE=";
   };
 
+  postPatch = ''
+    # Adapt Glib::DateTime to Glib::TimeVal for libsigrok Context::create_header_packet
+    perl -0777 -pe 's/auto header = context->create_header_packet\\(session_\\.get_acquisition_start_time\\(\\)\\);/Glib::TimeVal pv_tv;\\n{\\n  auto pv_dt = session_.get_acquisition_start_time();\\n  pv_dt.to_timeval(pv_tv);\\n}\\nauto header = context->create_header_packet(pv_tv);/s' -i pv/storesession.cpp
+  '';
+
   enableParallelBuilding = true;
   strictDeps = true;
 
