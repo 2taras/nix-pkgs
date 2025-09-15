@@ -34,8 +34,10 @@ stdenv.mkDerivation {
   };
 
   postPatch = ''
-    # Convert Glib::DateTime to Glib::TimeVal at the call site robustly by replacing the argument with a lambda
-    perl -0777 -pe 's/context->create_header_packet\\(\\s*session_\\.get_acquisition_start_time\\(\\)\\s*\\)/context->create_header_packet(([&]{ Glib::TimeVal pv_tv; auto pv_dt = session_.get_acquisition_start_time(); pv_dt.to_timeval(pv_tv); return pv_tv; }()))/s' -i pv/storesession.cpp
+    substituteInPlace pv/storesession.cpp \
+      --replace \
+      "auto header = context->create_header_packet(session_.get_acquisition_start_time());" \
+      "auto header = context->create_header_packet(([&]{ Glib::TimeVal pv_tv; auto pv_dt = session_.get_acquisition_start_time(); pv_dt.to_timeval(pv_tv); return pv_tv; }()));"
   '';
 
   enableParallelBuilding = true;
