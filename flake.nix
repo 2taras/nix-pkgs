@@ -24,11 +24,13 @@
         pulseview = pkgs.callPackage ./sigrok/pulseview.nix {
           qtsvg = pkgs.qt6Packages.qtsvg;
           qttools = pkgs.qt6Packages.qttools;
+          wrapQtAppsHook = pkgs.qt6Packages.wrapQtAppsHook or pkgs.wrapQtAppsHook;
         };
         pulseview-fx3 = pkgs.callPackage ./sigrok/pulseview.nix {
           libsigrok = libsigrok-fx3;
           qtsvg = pkgs.qt6Packages.qtsvg;
           qttools = pkgs.qt6Packages.qttools;
+          wrapQtAppsHook = pkgs.qt6Packages.wrapQtAppsHook or pkgs.wrapQtAppsHook;
         };
       });
     };
