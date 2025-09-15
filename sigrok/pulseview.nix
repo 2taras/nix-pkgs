@@ -17,6 +17,7 @@
   python3,
   qtsvg,
   qttools,
+  perl,
   bluez,
   wrapQtAppsHook,
   desktopToDarwinBundle,
@@ -44,6 +45,7 @@ stdenv.mkDerivation {
     cmake
     pkg-config
     qttools
+    perl
     wrapQtAppsHook
   ] ++ lib.optional stdenv.hostPlatform.isDarwin desktopToDarwinBundle;
 
